@@ -95,6 +95,7 @@ class LoginRegisterModel(BaseModel):
     ]
     password: str
     magicToken: str | None = None
+    tripInvite: str | None = None
 
 
 class UpdateUserPassword(BaseModel):
@@ -297,7 +298,7 @@ class UserBase(SQLModel):
     show_dog_tag: bool | None = True
     api_token: str | None = None
     duplicate_dist: int | None = None
-    language: str | None = None
+    language: str | None = "zh-CN"
 
 
 class User(UserBase, table=True):
@@ -678,6 +679,28 @@ class TripMemberRead(BaseModel):
         return cls(
             user=obj.user, invited_by=obj.invited_by, invited_at=obj.invited_at, joined_at=obj.joined_at
         )
+
+
+class TripInviteLink(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    token: str = Field(index=True, unique=True)
+    trip_id: int = Field(foreign_key="trip.id", ondelete="CASCADE", unique=True, index=True)
+    created_by: str = Field(foreign_key="user.username", ondelete="CASCADE")
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    expires_at: datetime | None = None
+
+
+class TripInviteLinkRead(BaseModel):
+    token: str
+    trip_id: int
+    trip_name: str
+    created_by: str
+    created_at: datetime
+    expires_at: datetime | None = None
+
+
+class TripInviteJoinResult(BaseModel):
+    trip_id: int
 
 
 class TripInvitationRead(TripReadBase):

@@ -14,11 +14,11 @@
           </div>
         </div>
 
-        @if (magicToken()) {
+        @if (magicToken() || tripInviteToken()) {
         <div
           class="mt-6 mb-4 flex items-start gap-3 px-4 py-3.5 rounded bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50">
           <i class="pi pi-link text-green-500 text-xs shrink-0"></i>
-          <span class="text-xs text-green-700 dark:text-green-300">{{ t('auth.invited') }}</span>
+          <span class="text-xs text-green-700 dark:text-green-300">{{ tripInviteToken() ? t('collaboration.invited_to_trip') : t('auth.invited') }}</span>
         </div>
         } @else {
         <h1 class="mt-6 text-2xl font-bold text-primary-900 dark:text-white tracking-tight">

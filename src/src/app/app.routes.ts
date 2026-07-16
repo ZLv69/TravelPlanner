@@ -7,6 +7,7 @@ import { AuthGuard } from './services/auth.guard';
 import { TripComponent } from './components/trip/trip.component';
 import { TripsComponent } from './components/trips/trips.component';
 import { SharedTripComponent } from './components/shared-trip/shared-trip.component';
+import { TripJoinComponent } from './components/trip-join/trip-join.component';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,11 @@ export const routes: Routes = [
     path: '',
     canActivate: [AuthGuard],
     children: [
+      {
+        path: 'join/:token',
+        component: TripJoinComponent,
+        title: '西安之旅 - 加入协作',
+      },
       {
         path: 'home',
         component: DashboardComponent,

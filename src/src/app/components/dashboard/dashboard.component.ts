@@ -256,58 +256,23 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   });
   doNotDisplayOptions = computed<SelectItemGroup[]>(() => [
     {
-      label: 'Categories',
+      label: this.translocoService.translate('common.fields.categories'),
       items: this.categories().map((c) => ({ label: c.name, value: c.name })),
     },
   ]);
 
   collator = new Intl.Collator(undefined, { sensitivity: 'base' });
-  menuCreatePlaceItems: MenuItem[] = [
-    {
-      label: 'Provider',
-      items: [
-        {
-          label: 'Google KMZ (My Maps)',
-          icon: 'pi pi-google',
-          command: () => {
-            if (!this.settings()?.google_apikey) {
-              this.utilsService.toast(
-                'error',
-                this.translocoService.translate('messages.missing_key'),
-                this.translocoService.translate('messages.gapi_not_configured'),
-              );
-              return;
-            }
-            this.fileUploadKmz()?.nativeElement.click();
-          },
-        },
-        {
-          label: 'Google Takeout (Saved)',
-          icon: 'pi pi-google',
-          command: () => {
-            if (!this.settings()?.google_apikey) {
-              this.utilsService.toast(
-                'error',
-                this.translocoService.translate('messages.missing_key'),
-                this.translocoService.translate('messages.gapi_not_configured'),
-              );
-              return;
-            }
-            this.fileUploadTakeout()?.nativeElement.click();
-          },
-        },
-        {
-          label: 'Bulk',
-          icon: 'pi pi-list',
-          command: () => this.openProviderMultilineModal(),
-        },
-      ],
-    },
-  ];
+  menuCreatePlaceItems: MenuItem[] = [];
   menuSettingsLanguageItems: MenuItem[] = [
     {
-      label: 'Language',
+      label: '语言 / Language',
       items: [
+        {
+          label: '简体中文',
+          command: () => {
+            this.updateLanguage('zh-CN');
+          },
+        },
         {
           label: 'English',
           command: () => {
@@ -347,6 +312,49 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     this.activatedRoute = inject(ActivatedRoute);
     this.routeManager = inject(RouteManagerService);
     this.translocoService = inject(TranslocoService);
+
+    this.menuCreatePlaceItems = [
+      {
+        label: this.translocoService.translate('ui.import_places'),
+        items: [
+          {
+            label: this.translocoService.translate('ui.google_mymaps'),
+            icon: 'pi pi-google',
+            command: () => {
+              if (!this.settings()?.google_apikey) {
+                this.utilsService.toast(
+                  'error',
+                  this.translocoService.translate('messages.missing_key'),
+                  this.translocoService.translate('messages.gapi_not_configured'),
+                );
+                return;
+              }
+              this.fileUploadKmz()?.nativeElement.click();
+            },
+          },
+          {
+            label: this.translocoService.translate('ui.google_saved'),
+            icon: 'pi pi-google',
+            command: () => {
+              if (!this.settings()?.google_apikey) {
+                this.utilsService.toast(
+                  'error',
+                  this.translocoService.translate('messages.missing_key'),
+                  this.translocoService.translate('messages.gapi_not_configured'),
+                );
+                return;
+              }
+              this.fileUploadTakeout()?.nativeElement.click();
+            },
+          },
+          {
+            label: this.translocoService.translate('ui.paste_multiple'),
+            icon: 'pi pi-list',
+            command: () => this.openProviderMultilineModal(),
+          },
+        ],
+      },
+    ];
 
     this.username = this.utilsService.loggedUser;
     this.settingsForm = this.fb.group({

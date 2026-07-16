@@ -11,7 +11,8 @@ from ..config import get_settings
 from ..db.core import init_user_data
 from ..deps import SessionDep, get_current_username
 from ..models.models import (AuthParams, LoginRegisterModel, MagicLink,
-                             PendingTOTP, Token, UpdateUserPassword, User)
+                             PendingTOTP, Token, Trip, TripInviteLink,
+                             TripMember, UpdateUserPassword, User)
 from ..security import (create_access_token, create_tokens,
                         generate_totp_secret, get_oidc_client, get_oidc_config,
                         hash_password, verify_password, verify_totp_code)
@@ -162,19 +163,32 @@ def register(req: LoginRegisterModel, session: SessionDep) -> Token:
     if get_settings().OIDC_CLIENT_ID and get_settings().OIDC_CLIENT_SECRET:
         raise HTTPException(status_code=400, detail="OIDC is configured")
 
+    trip_invite = None
+    invite_trip = None
+    if req.tripInvite:
+        trip_invite = session.exec(
+            select(TripInviteLink).where(TripInviteLink.token == req.tripInvite)
+        ).first()
+        if not trip_invite or (trip_invite.expires_at and trip_invite.expires_at < dt_utc()):
+            raise HTTPException(status_code=404, detail="Invalid trip invitation")
+        invite_trip = session.get(Trip, trip_invite.trip_id)
+        if not invite_trip or invite_trip.archived:
+            raise HTTPException(status_code=404, detail="Invalid trip invitation")
+
     if not get_settings().REGISTER_ENABLE:
-        if not req.magicToken:
+        if not req.magicToken and not trip_invite:
             raise HTTPException(status_code=400, detail="Registration disabled")
 
-        db_token = session.exec(select(MagicLink).where(MagicLink.token == req.magicToken)).first()
-        if not db_token:
-            raise HTTPException(status_code=404, detail="Invalid token: not found")
+        if req.magicToken:
+            db_token = session.exec(select(MagicLink).where(MagicLink.token == req.magicToken)).first()
+            if not db_token:
+                raise HTTPException(status_code=404, detail="Invalid token: not found")
 
-        if db_token.expires < dt_utc():
+            if db_token.expires < dt_utc():
+                session.delete(db_token)
+                session.commit()
+                raise HTTPException(status_code=404, detail="Invalid token: expired")
             session.delete(db_token)
-            session.commit()
-            raise HTTPException(status_code=404, detail="Invalid token: expired")
-        session.delete(db_token)
 
     db_user = session.get(User, req.username)
     if db_user:
@@ -190,6 +204,27 @@ def register(req: LoginRegisterModel, session: SessionDep) -> Token:
         logger.critical(f"[Register] First user registered, {req.username} is admin")
 
     init_user_data(session, new_user.username)
+
+    if is_first_user:
+        session.add(
+            Trip(
+                name="西安之旅",
+                currency=get_settings().DEFAULT_CURRENCY,
+                user=new_user.username,
+            )
+        )
+        session.commit()
+
+    if trip_invite and invite_trip and invite_trip.user != new_user.username:
+        session.add(
+            TripMember(
+                trip_id=invite_trip.id,
+                user=new_user.username,
+                invited_by=trip_invite.created_by,
+                joined_at=dt_utc(),
+            )
+        )
+        session.commit()
 
     return create_tokens(data={"sub": new_user.username})
 

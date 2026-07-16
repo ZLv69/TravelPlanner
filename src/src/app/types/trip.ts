@@ -123,6 +123,20 @@ export interface TripInvitation extends TripBase {
   invited_at: string;
 }
 
+export interface TripInviteLink {
+  token: string;
+  trip_id: number;
+  trip_name: string;
+  created_by: string;
+  created_at: string;
+  expires_at?: string;
+  url?: string;
+}
+
+export interface TripInviteJoinResult {
+  trip_id: number;
+}
+
 export interface SharedTripDetails {
   url: string;
   is_full_access?: boolean;

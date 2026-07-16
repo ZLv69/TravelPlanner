@@ -435,7 +435,7 @@ export class SharedTripComponent implements AfterViewInit, OnDestroy {
         label: this.translocoService.translate('common.actions.export'),
         items: [
           {
-            label: 'Calendar (.ics)',
+            label: this.translocoService.translate('ui.calendar_export'),
             icon: 'pi pi-calendar',
             command: () => generateTripICSFile(this.trip()!, this.utilsService),
           },
@@ -776,7 +776,7 @@ export class SharedTripComponent implements AfterViewInit, OnDestroy {
   openMenuSelectedItemActions(event: any, item: any) {
     this.menuSelectedItemActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('view.open_navigation'),
@@ -792,7 +792,7 @@ export class SharedTripComponent implements AfterViewInit, OnDestroy {
   openMenuPlanDayActionsItems(event: any, d: TripDay) {
     this.menuPlanDayActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('common.fields.summary'),
@@ -817,7 +817,7 @@ export class SharedTripComponent implements AfterViewInit, OnDestroy {
 
   openMenuTripActionsItems(event: any) {
     const lists = {
-      label: 'Lists',
+      label: this.translocoService.translate('ui.lists'),
       items: [
         {
           label: this.translocoService.translate('common.fields.attachments'),
@@ -861,7 +861,7 @@ export class SharedTripComponent implements AfterViewInit, OnDestroy {
   openMenuSelectedDayActions(event: any, d: TripDay) {
     this.menuSelectedDayActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('view.open_navigation'),
@@ -1160,7 +1160,7 @@ export class SharedTripComponent implements AfterViewInit, OnDestroy {
   computeMenuTripPackingItems() {
     this.menuTripPackingItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('clipboard.copy_to_clipboard'),

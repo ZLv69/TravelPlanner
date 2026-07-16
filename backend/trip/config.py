@@ -40,9 +40,9 @@ class Settings(BaseSettings):
     OIDC_REDIRECT_URI: str = ""
 
     DEFAULT_TILE: str = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-    DEFAULT_CURRENCY: str = "€"
-    DEFAULT_MAP_LAT: float = 48.107
-    DEFAULT_MAP_LNG: float = -2.988
+    DEFAULT_CURRENCY: str = "¥"
+    DEFAULT_MAP_LAT: float = 34.3416
+    DEFAULT_MAP_LNG: float = 108.9398
 
     @field_validator("OIDC_CLIENT_SECRET", mode="before")
     @classmethod

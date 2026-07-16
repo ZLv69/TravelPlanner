@@ -1,3 +1,4 @@
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -15,7 +16,9 @@ from ..models.models import (Image, Place, Trip, TripAttachment,
                              TripDayBase, TripDayRead, TripInvitationRead,
                              TripItem, TripItemCreate, TripItemRead,
                              TripItemUpdate, TripMember, TripMemberCreate,
-                             TripMemberRead, TripPackingListItem,
+                             TripMemberRead, TripInviteJoinResult,
+                             TripInviteLink, TripInviteLinkRead,
+                             TripPackingListItem,
                              TripPackingListItemCreate,
                              TripPackingListItemRead,
                              TripPackingListItemUpdate, TripRead, TripReadBase,
@@ -34,6 +37,28 @@ def _trip_from_token_or_404(session, token: str) -> TripShare:
     if not share:
         raise HTTPException(status_code=404, detail="Not found")
     return share
+
+
+def _invite_link_from_token_or_404(session, token: str) -> TripInviteLink:
+    link = session.exec(select(TripInviteLink).where(TripInviteLink.token == token)).first()
+    if not link:
+        raise HTTPException(status_code=404, detail="Invite link not found")
+    if link.expires_at and link.expires_at < dt_utc():
+        session.delete(link)
+        session.commit()
+        raise HTTPException(status_code=410, detail="Invite link expired")
+    return link
+
+
+def _serialize_invite_link(link: TripInviteLink, trip: Trip) -> TripInviteLinkRead:
+    return TripInviteLinkRead(
+        token=link.token,
+        trip_id=link.trip_id,
+        trip_name=trip.name,
+        created_by=link.created_by,
+        created_at=link.created_at,
+        expires_at=link.expires_at,
+    )
 
 
 def _trip_usernames(session, trip_id: int) -> set[str]:
@@ -113,6 +138,110 @@ def has_pending_invitations(
         select(TripMember.id).where(TripMember.user == current_user, TripMember.joined_at.is_(None)).limit(1)
     ).first()
     return bool(pending)
+
+
+@router.get("/invite-links/{token}", response_model=TripInviteLinkRead)
+def read_trip_invite_link(session: SessionDep, token: str) -> TripInviteLinkRead:
+    link = _invite_link_from_token_or_404(session, token)
+    trip = session.get(Trip, link.trip_id)
+    if not trip or trip.archived:
+        raise HTTPException(status_code=404, detail="Trip not found")
+    return _serialize_invite_link(link, trip)
+
+
+@router.post("/invite-links/{token}/join", response_model=TripInviteJoinResult)
+def join_trip_from_link(
+    session: SessionDep,
+    token: str,
+    current_user: Annotated[str, Depends(get_current_username)],
+) -> TripInviteJoinResult:
+    link = _invite_link_from_token_or_404(session, token)
+    trip = session.get(Trip, link.trip_id)
+    if not trip or trip.archived:
+        raise HTTPException(status_code=404, detail="Trip not found")
+
+    if trip.user == current_user:
+        return TripInviteJoinResult(trip_id=trip.id)
+
+    member = session.exec(
+        select(TripMember).where(TripMember.trip_id == trip.id, TripMember.user == current_user)
+    ).one_or_none()
+    if member:
+        if not member.joined_at:
+            member.joined_at = dt_utc()
+            session.add(member)
+            session.commit()
+    else:
+        session.add(
+            TripMember(
+                trip_id=trip.id,
+                user=current_user,
+                invited_by=link.created_by,
+                joined_at=dt_utc(),
+            )
+        )
+        session.commit()
+
+    return TripInviteJoinResult(trip_id=trip.id)
+
+
+@router.get("/{trip_id}/invite-link", response_model=TripInviteLinkRead)
+def get_trip_invite_link(
+    session: SessionDep,
+    trip_id: int,
+    current_user: Annotated[str, Depends(get_current_username)],
+) -> TripInviteLinkRead:
+    trip = _get_verified_trip(session, trip_id, current_user)
+    link = session.exec(select(TripInviteLink).where(TripInviteLink.trip_id == trip_id)).one_or_none()
+    if not link:
+        raise HTTPException(status_code=404, detail="Invite link not found")
+    if link.expires_at and link.expires_at < dt_utc():
+        session.delete(link)
+        session.commit()
+        raise HTTPException(status_code=404, detail="Invite link not found")
+    return _serialize_invite_link(link, trip)
+
+
+@router.post("/{trip_id}/invite-link", response_model=TripInviteLinkRead)
+def create_trip_invite_link(
+    session: SessionDep,
+    trip_id: int,
+    current_user: Annotated[str, Depends(get_current_username)],
+) -> TripInviteLinkRead:
+    trip = _get_verified_trip(session, trip_id, current_user)
+    if trip.archived:
+        raise HTTPException(status_code=400, detail="Archived trips cannot be joined")
+
+    existing = session.exec(select(TripInviteLink).where(TripInviteLink.trip_id == trip_id)).one_or_none()
+    if existing:
+        session.delete(existing)
+        session.flush()
+
+    link = TripInviteLink(
+        token=generate_urlsafe(),
+        trip_id=trip_id,
+        created_by=current_user,
+        expires_at=dt_utc() + timedelta(days=30),
+    )
+    session.add(link)
+    session.commit()
+    session.refresh(link)
+    return _serialize_invite_link(link, trip)
+
+
+@router.delete("/{trip_id}/invite-link")
+def delete_trip_invite_link(
+    session: SessionDep,
+    trip_id: int,
+    current_user: Annotated[str, Depends(get_current_username)],
+):
+    _get_verified_trip(session, trip_id, current_user)
+    link = session.exec(select(TripInviteLink).where(TripInviteLink.trip_id == trip_id)).one_or_none()
+    if not link:
+        raise HTTPException(status_code=404, detail="Invite link not found")
+    session.delete(link)
+    session.commit()
+    return {}
 
 
 @router.get("/{trip_id}", response_model=TripRead)

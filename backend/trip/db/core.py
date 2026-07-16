@@ -65,14 +65,14 @@ async def init_and_migrate_db():
 
 def init_user_data(session: Session, username: str):
     data = [
-        {"category": {"user": username, "name": "Nature & Outdoor"}},
-        {"category": {"user": username, "name": "Entertainment & Leisure"}},
-        {"category": {"user": username, "name": "Culture"}},
-        {"category": {"user": username, "name": "Food & Drink"}},
-        {"category": {"user": username, "name": "Adventure & Sports"}},
-        {"category": {"user": username, "name": "Festival & Event"}},
-        {"category": {"user": username, "name": "Wellness"}},
-        {"category": {"user": username, "name": "Accommodation"}},
+        {"category": {"user": username, "name": "景点与户外"}},
+        {"category": {"user": username, "name": "休闲娱乐"}},
+        {"category": {"user": username, "name": "历史文化"}},
+        {"category": {"user": username, "name": "美食与饮品"}},
+        {"category": {"user": username, "name": "运动体验"}},
+        {"category": {"user": username, "name": "演出与活动"}},
+        {"category": {"user": username, "name": "购物"}},
+        {"category": {"user": username, "name": "住宿"}},
     ]
 
     for element in data:

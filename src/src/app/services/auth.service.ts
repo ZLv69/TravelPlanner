@@ -133,8 +133,12 @@ export class AuthService {
       );
   }
 
-  register(authForm: { username: string; password: string }, magicToken?: string): Observable<Token> {
-    const body = magicToken ? { ...authForm, magicToken } : authForm;
+  register(
+    authForm: { username: string; password: string },
+    magicToken?: string,
+    tripInvite?: string,
+  ): Observable<Token> {
+    const body = { ...authForm, ...(magicToken ? { magicToken } : {}), ...(tripInvite ? { tripInvite } : {}) };
     return this.httpClient.post<Token>(this.apiBaseUrl + '/auth/register', body).pipe(
       tap((tokens: Token) => {
         this.loggedUser = authForm.username;

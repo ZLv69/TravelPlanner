@@ -1,8 +1,55 @@
 <ng-container *transloco="let t">
   <div pFocusTrap class="grid items-center gap-4">
+    <section class="rounded-xl border border-primary-200 dark:border-primary-700 p-4">
+      <div class="flex items-start gap-3">
+        <i class="pi pi-link mt-1 text-primary-500"></i>
+        <div class="min-w-0 flex-1">
+          <h3 class="font-semibold">{{ t('collaboration.invite_link') }}</h3>
+          <p class="mt-1 text-xs leading-5 text-primary-500">{{ t('collaboration.invite_link_desc') }}</p>
+        </div>
+      </div>
+
+      @if (inviteLink()) {
+        <div class="mt-4 flex items-center gap-2">
+          <input pInputText class="min-w-0 flex-1 text-sm" [value]="inviteLink()?.url" readonly />
+          <p-button text [icon]="copied() ? 'pi pi-check' : 'pi pi-copy'" (click)="copyLink()" />
+        </div>
+        <div class="mt-3 flex flex-wrap justify-end gap-2">
+          <p-button
+            text
+            size="small"
+            icon="pi pi-refresh"
+            [label]="t('collaboration.regenerate')"
+            (click)="createLink()" />
+          <p-button
+            text
+            size="small"
+            severity="danger"
+            icon="pi pi-ban"
+            [label]="t('collaboration.revoke')"
+            (click)="deleteLink()" />
+        </div>
+      } @else {
+        <div class="mt-4 text-right">
+          <p-button
+            size="small"
+            icon="pi pi-link"
+            [loading]="loadingLink()"
+            [label]="t('collaboration.generate_link')"
+            (click)="createLink()" />
+        </div>
+      }
+    </section>
+
+    <div class="flex items-center gap-3 text-xs text-primary-400">
+      <span class="h-px flex-1 bg-primary-200 dark:bg-primary-700"></span>
+      <span>{{ t('collaboration.or_username') }}</span>
+      <span class="h-px flex-1 bg-primary-200 dark:bg-primary-700"></span>
+    </div>
+
     <p-floatlabel variant="in">
       <input class="col-span-2" id="name" [formControl]="memberForm" (keydown.enter)="closeDialog()" pInputText fluid />
-      <label for="name">{{ t('common.fields.name') }}</label>
+      <label for="name">{{ t('common.fields.username') }}</label>
     </p-floatlabel>
 
     <div class="mt-4 text-right">

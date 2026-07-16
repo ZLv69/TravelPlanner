@@ -15,6 +15,8 @@ import {
   TripBooking,
   TripDay,
   TripInvitation,
+  TripInviteJoinResult,
+  TripInviteLink,
   TripItem,
   TripMember,
 } from '../types/trip';
@@ -59,9 +61,9 @@ export class ApiService {
 
   getCategories(): Observable<Category[]> {
     if (!this.categoriesSubject.value) {
-      return this.httpClient.get<Category[]>(`${this.apiBaseUrl}/categories`).pipe(
-        tap((categories) => this._categoriesSubjectNext(categories)),
-      );
+      return this.httpClient
+        .get<Category[]>(`${this.apiBaseUrl}/categories`)
+        .pipe(tap((categories) => this._categoriesSubjectNext(categories)));
     }
     return this.categories$ as Observable<Category[]>;
   }
@@ -275,6 +277,34 @@ export class ApiService {
 
   declineTripMemberInvite(tripId: number): Observable<null> {
     return this.httpClient.post<null>(`${this.apiBaseUrl}/trips/${tripId}/members/decline`, {});
+  }
+
+  getTripInviteLink(tripId: number): Observable<TripInviteLink> {
+    return this.httpClient
+      .get<TripInviteLink>(`${this.apiBaseUrl}/trips/${tripId}/invite-link`, {
+        headers: { ignore_not_found: 'true' },
+      })
+        .pipe(map((link) => ({ ...link, url: `${window.location.origin}/join/${link.token}` })));
+  }
+
+  createTripInviteLink(tripId: number): Observable<TripInviteLink> {
+    return this.httpClient
+      .post<TripInviteLink>(`${this.apiBaseUrl}/trips/${tripId}/invite-link`, {})
+        .pipe(map((link) => ({ ...link, url: `${window.location.origin}/join/${link.token}` })));
+  }
+
+  deleteTripInviteLink(tripId: number): Observable<null> {
+    return this.httpClient.delete<null>(`${this.apiBaseUrl}/trips/${tripId}/invite-link`);
+  }
+
+  getTripInviteDetails(token: string): Observable<TripInviteLink> {
+    return this.httpClient.get<TripInviteLink>(`${this.apiBaseUrl}/trips/invite-links/${token}`, {
+      headers: NO_AUTH_HEADER,
+    });
+  }
+
+  joinTripInvite(token: string): Observable<TripInviteJoinResult> {
+    return this.httpClient.post<TripInviteJoinResult>(`${this.apiBaseUrl}/trips/invite-links/${token}/join`, {});
   }
 
   checkVersion(): Observable<string> {

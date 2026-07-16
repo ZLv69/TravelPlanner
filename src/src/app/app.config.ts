@@ -9,7 +9,7 @@ import { Interceptor } from './services/interceptor.service';
 import { DialogService } from 'primeng/dynamicdialog';
 import { provideServiceWorker } from '@angular/service-worker';
 import { TranslocoHttpLoader } from './transloco-loader';
-import { getBrowserLang, provideTransloco, TranslocoService } from '@jsverse/transloco';
+import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { provideTranslocoPersistTranslations } from '@jsverse/transloco-persist-translations';
 import { lastValueFrom } from 'rxjs';
 
@@ -35,8 +35,8 @@ export const appConfig: ApplicationConfig = {
     }),
     provideTransloco({
       config: {
-        availableLangs: ['en', 'fr', 'nl', 'pt-BR'],
-        defaultLang: 'en',
+        availableLangs: ['zh-CN', 'en', 'fr', 'nl', 'pt-BR'],
+        defaultLang: 'zh-CN',
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
       },
@@ -48,16 +48,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideAppInitializer(() => {
       const translocoService = inject(TranslocoService);
-      const availableLangs = translocoService.getAvailableLangs() as string[];
-
-      const fullLang = navigator.language.toLowerCase();
-      const baseLang = getBrowserLang() ?? translocoService.getDefaultLang();
-
-      const lang =
-        availableLangs.find((l) => l.toLowerCase() === fullLang) ??
-        availableLangs.find((l) => l.toLowerCase() === baseLang) ??
-        translocoService.getDefaultLang();
-
+      const lang = translocoService.getDefaultLang();
       translocoService.setActiveLang(lang);
       return lastValueFrom(translocoService.load(lang));
     }),

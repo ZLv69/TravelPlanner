@@ -638,6 +638,36 @@
       "verify": "Verify"
     }
   },
+  "ui": {
+    "actions": "Actions",
+    "lists": "Lists",
+    "collaboration": "Collaboration",
+    "calendar_export": "Calendar (.ics)",
+    "import_places": "Import places",
+    "google_mymaps": "Google KMZ (My Maps)",
+    "google_saved": "Google Takeout (Saved places)",
+    "paste_multiple": "Paste multiple places"
+  },
+  "collaboration": {
+    "invite_link": "One-click collaboration link",
+    "invite_link_desc": "Share this link. New travelers can register and join this trip directly; existing users can sign in and join.",
+    "generate_link": "Generate link",
+    "regenerate": "Regenerate",
+    "revoke": "Revoke",
+    "or_username": "or invite an existing username",
+    "invited_to_trip": "You were invited to collaborate on a trip. Create an account or sign in to join.",
+    "joining": "Joining the trip",
+    "joining_desc": "Your collaboration access is being prepared…",
+    "join_failed": "Unable to join",
+    "join_failed_desc": "This invitation may have expired or been revoked. Ask a trip member for a new link.",
+    "owner": "Owner",
+    "invited": "Invited",
+    "member": "Member",
+    "trip_not_found": "Trip not found",
+    "trip_not_found_desc": "The requested trip does not exist",
+    "authentication_required": "Authentication required",
+    "authentication_required_desc": "Sign in to continue"
+  },
   "placebox": {
     "yes": "Yes",
     "no": "No",

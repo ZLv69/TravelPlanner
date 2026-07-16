@@ -456,28 +456,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
   selectedItemPropsSet = computed(() => new Set(this.selectedItemProps()));
   canToggleTextAndPlace = computed(() => this.selectedItemPropsSet().has('place'));
 
-  menuTripExportItems: MenuItem[] = [
-    {
-      label: 'Export',
-      items: [
-        {
-          label: 'Calendar (.ics)',
-          icon: 'pi pi-calendar',
-          command: () => generateTripICSFile(this.trip()!, this.utilsService),
-        },
-        {
-          label: 'CSV',
-          icon: 'pi pi-file',
-          command: () => generateTripCSVFile(this.trip()!),
-        },
-        {
-          label: 'PDF',
-          icon: 'pi pi-print',
-          command: () => this.togglePrint(),
-        },
-      ],
-    },
-  ];
+  menuTripExportItems: MenuItem[] = [];
   menuTripActionsItems: MenuItem[] = [];
   menuTripPackingItems: MenuItem[] = [];
   menuTripDayActionsItems: MenuItem[] = [];
@@ -506,6 +485,29 @@ export class TripComponent implements AfterViewInit, OnDestroy {
     this.routeManager = inject(RouteManagerService);
     this.changeDetectionRef = inject(ChangeDetectorRef);
     this.translocoService = inject(TranslocoService);
+
+    this.menuTripExportItems = [
+      {
+        label: this.translocoService.translate('common.actions.export'),
+        items: [
+          {
+            label: this.translocoService.translate('ui.calendar_export'),
+            icon: 'pi pi-calendar',
+            command: () => generateTripICSFile(this.trip()!, this.utilsService),
+          },
+          {
+            label: 'CSV',
+            icon: 'pi pi-file',
+            command: () => generateTripCSVFile(this.trip()!),
+          },
+          {
+            label: 'PDF',
+            icon: 'pi pi-print',
+            command: () => this.togglePrint(),
+          },
+        ],
+      },
+    ];
 
     this.statuses = this.utilsService.statuses;
     this.username = this.utilsService.loggedUser;
@@ -821,7 +823,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
   openMenuTripDayActions(event: any, day: TripDay) {
     this.menuTripDayActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('common.fields.plan'),
@@ -848,7 +850,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
   openMenuSelectedItemActions(event: any, item: any) {
     this.menuSelectedItemActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('view.open_navigation'),
@@ -876,7 +878,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
   openMenuSelectedPlaceActions(event: any, place: Place) {
     this.menuSelectedPlaceActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('entities.plan.add'),
@@ -910,7 +912,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
   openMenuPlanDayActionsItems(event: any, d: TripDay) {
     this.menuPlanDayActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('common.fields.summary'),
@@ -946,7 +948,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
 
   openMenuTripActionsItems(event: any) {
     const lists = {
-      label: 'Lists',
+      label: this.translocoService.translate('ui.lists'),
       items: [
         {
           label: this.translocoService.translate('common.fields.attachments'),
@@ -972,7 +974,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
       ],
     };
     const collaboration = {
-      label: 'Collaboration',
+      label: this.translocoService.translate('ui.collaboration'),
       items: [
         {
           label: this.translocoService.translate('common.fields.members'),
@@ -991,7 +993,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
       ],
     };
     const actions = {
-      label: 'Trip',
+      label: this.translocoService.translate('common.fields.trip'),
       items: [
         {
           label: 'PDF',
@@ -1001,7 +1003,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
           },
         },
         {
-          label: 'Notes',
+          label: this.translocoService.translate('common.fields.notes'),
           icon: 'pi pi-info-circle',
           command: () => {
             this.openTripNotesModal();
@@ -1042,7 +1044,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
   openMenuSelectedDayActions(event: any, d: TripDay) {
     this.menuSelectedDayActionsItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('view.open_navigation'),
@@ -1938,7 +1940,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
   computeMenuTripPackingItems() {
     this.menuTripPackingItems = [
       {
-        label: 'Actions',
+        label: this.translocoService.translate('ui.actions'),
         items: [
           {
             label: this.translocoService.translate('clipboard.copy_to_clipboard'),
@@ -2484,6 +2486,7 @@ export class TripComponent implements AfterViewInit, OnDestroy {
       dismissableMask: true,
       draggable: false,
       resizable: false,
+      data: { tripId: this.trip()!.id },
       breakpoints: {
         '640px': '90vw',
       },

@@ -42,6 +42,7 @@ export class AuthComponent {
   isRegistering = signal(false);
   pendingOTP = signal('');
   magicToken = signal<string | null>(null);
+  tripInviteToken = signal<string | null>(null);
 
   authForm: FormGroup;
   otp = '';
@@ -72,13 +73,17 @@ export class AuthComponent {
     });
 
     this.route.queryParams.pipe(take(1)).subscribe((params) => {
-      const { code, state, magicToken } = params;
+      const { code, state, magicToken, tripInvite } = params;
 
       if (code && state) {
         this.oidcLogin(code, state);
       } else {
         if (magicToken) {
           this.magicToken.set(magicToken);
+          this.isRegistering.set(true);
+        }
+        if (tripInvite) {
+          this.tripInviteToken.set(tripInvite);
           this.isRegistering.set(true);
         }
         this.loadAuthParams();
@@ -127,7 +132,11 @@ export class AuthComponent {
     if (!this.authForm.valid) return;
 
     this.authService
-      .register(this.authForm.value as { username: string; password: string }, this.magicToken() ?? undefined)
+      .register(
+        this.authForm.value as { username: string; password: string },
+        this.magicToken() ?? undefined,
+        this.tripInviteToken() ?? undefined,
+      )
       .pipe(take(1))
       .subscribe({
         next: () => this.router.navigateByUrl(this.redirectURL),

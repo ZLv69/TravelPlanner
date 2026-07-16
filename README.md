@@ -1,95 +1,73 @@
-<p align="center"><img width="120" src="./src/public/favicon.png"></p>
-<h2 align="center">TRIP</h2>
+# 西安之旅
 
-<div align="center">
+一个以中文为默认语言、适合手机访问和多人协作的旅行规划系统。本项目基于开源项目 [TRIP](https://github.com/itskovacs/trip) 二次开发。
 
-[![Support](https://img.shields.io/badge/Support-30363D?style=for-the-badge&logo=GitHub-Sponsors)](https://ko-fi.com/itskovacs)
-![Status](https://img.shields.io/badge/status-active-success?style=for-the-badge)
-[![GitHub Issues](https://img.shields.io/github/issues/itskovacs/trip?style=for-the-badge&color=ededed)](https://github.com/itskovacs/trip/issues)
-![Pulls](https://img.shields.io/badge/pulls-300k+-2596be?style=for-the-badge)
+## 主要能力
 
-</div>
+- 用户名注册和登录，每位同行伙伴拥有独立账号
+- 按天维护西安行程、地点、时间、备注、预订、清单和附件
+- 地图与行程计划联动
+- 通过用户名邀请已有用户
+- 生成“一键协作链接”：新用户注册后直接加入，已有用户登录后直接加入
+- 协作链接 30 天有效，可以随时撤销或重新生成
+- 响应式移动端界面和 PWA，可添加到手机主屏幕
+- 数据保存在本地 SQLite 数据库中
 
-<div align="center">
+## 使用 Docker 启动（推荐）
 
-![TRIP Planning](./.github/screenshot.jpg)
-
-</div>
-
-## 📝 Table of Contents
-
-- 📦 [About](#about)
-- 🌱 [Getting Started](#getting_started)
-- 📸 [Demo](#demo)
-
-## 📦 About <a name = "about"></a>
-
-TRIP (*Tourism and Recreational Interest Points*) is a self-hostable **minimalist Map tracker** and **Trip planner** to visualize your points of interest (POI) and organize your next adventure details.
-
-**Core Features:**
-- Map and manage POIs on interactive maps
-- Plan multi-day trips with detailed itineraries
-- Collaborate and share with travel companions
-
-No telemetry. No tracking. No ads. Free, forever.
-
-See the [📸 demo](#demo) to explore TRIP in action.
-
-<br>
-
-## 🌱 Getting Started <a name = "getting_started"></a>
-
-If you need help, feel free to open a [discussion](https://github.com/itskovacs/trip/discussions).
-
-Deployment is designed to be simple using Docker.
-
-### Option 1: Docker Compose (Recommended)
-
-Use the `docker-compose.yml` file provided in this repository. No changes are required, though you may customize it to suit your needs.
-
-Run the container:
+需要安装 Docker Desktop。进入本目录后运行：
 
 ```bash
-docker-compose up -d
+docker compose up --build -d
 ```
 
-### Option 2: Docker Run
+启动后：
+
+- 当前电脑访问：`http://localhost:8080`
+- 同一 Wi-Fi 下的手机访问：`http://电脑的局域网IP:8080`
+
+第一次注册的用户会自动成为管理员，并获得预置的“西安之旅”。在行程的成员管理中生成协作链接并发送给同行伙伴即可。
+
+停止服务：
 
 ```bash
-# Ensure you have the latest image
-docker pull ghcr.io/itskovacs/trip:1
-
-# Run the container
-docker run -d -p 8080:8000 -v ./storage:/app/storage ghcr.io/itskovacs/trip:1
+docker compose down
 ```
 
-### Configuration
+数据保存在 `storage/`，更新或重建容器不会删除行程数据。
 
-Refer to the [configuration documentation](https://itskovacs.github.io/trip/docs/getting-started/configuration) to set up OIDC authentication and other settings.
+## 正式发布
 
-> [!TIP]
-> See [Documentation](https://itskovacs.github.io/trip/docs/intro) to learn more.
+如果要通过互联网把网址发给用户，请将服务部署到云服务器，并通过 Caddy、Nginx 等反向代理配置域名和 HTTPS。PWA 在 HTTPS 下可以获得完整的安装和离线能力。
 
-<br>
+生产环境应当：
 
-## 📸 Demo <a name = "demo"></a>
+- 使用 HTTPS；
+- 备份 `storage/`；
+- 在系统管理中按需关闭公开注册，改用协作链接邀请；
+- 不要直接暴露数据库或 `storage/` 目录。
 
-A demo is available at [itskovacs-trip.netlify.app](https://itskovacs-trip.netlify.app/).
+## 本地开发
 
-<div align="center">
+前端位于 `src/`，使用 Angular；后端位于 `backend/`，使用 FastAPI 和 SQLite。
 
-|         |         |
-|:-------:|:-------:|
-| ![](./.github/sc_map.jpg) | ![](./.github/sc_map_filters_list.jpg) |
-| ![](./.github/sc_trip.jpg) | ![](./.github/sc_trips.jpg) |
+前端：
 
-</div>
+```bash
+cd src
+npm ci
+npm start
+```
 
-<br>
+后端：
 
-<div align="center">
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/pip install -r trip/requirements.txt
+.venv/Scripts/fastapi dev trip/main.py
+```
 
-Made with ❤️ in BZH  
+## 开源许可
 
-<a href='https://ko-fi.com/itskovacs' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi1.png' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>  
-</div>
+本项目沿用上游 TRIP 的 MIT License。原项目作者与许可信息见 [license.txt](license.txt)。

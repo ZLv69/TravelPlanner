@@ -1,0 +1,4 @@
+/storage/
+/backend/storage/
+/backend/**/__pycache__/
+*.py[cod]
