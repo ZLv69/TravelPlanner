@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     ATTACHMENTS_FOLDER: str = "storage/attachments"
     ATTACHMENT_MAX_SIZE: int = 10 * 1024 * 1024  # 10MB
     BACKUPS_FOLDER: str = "storage/backups"
+    PUBLIC_URL: str = ""
 
     SECRET_KEY: str = ""
     ALGORITHM: str = "HS256"
@@ -43,6 +44,14 @@ class Settings(BaseSettings):
     DEFAULT_CURRENCY: str = "¥"
     DEFAULT_MAP_LAT: float = 34.3416
     DEFAULT_MAP_LNG: float = 108.9398
+
+    @field_validator("PUBLIC_URL")
+    @classmethod
+    def validate_public_url(cls, value: str) -> str:
+        value = value.strip().rstrip("/")
+        if value and not re.match(r"^https?://[^/]+$", value):
+            raise ValueError("PUBLIC_URL must be an absolute http(s) URL")
+        return value
 
     @field_validator("OIDC_CLIENT_SECRET", mode="before")
     @classmethod

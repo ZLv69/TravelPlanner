@@ -2,3 +2,4 @@
 /backend/storage/
 /backend/**/__pycache__/
 *.py[cod]
+.env.remote

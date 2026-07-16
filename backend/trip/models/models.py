@@ -697,6 +697,7 @@ class TripInviteLinkRead(BaseModel):
     created_by: str
     created_at: datetime
     expires_at: datetime | None = None
+    url: str | None = None
 
 
 class TripInviteJoinResult(BaseModel):

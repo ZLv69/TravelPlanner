@@ -1,0 +1,13 @@
+services:
+  app:
+    environment:
+      PUBLIC_URL: "${PUBLIC_URL:?请在 .env.remote 中填写 PUBLIC_URL}"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      TUNNEL_TOKEN: "${CLOUDFLARE_TUNNEL_TOKEN:?请在 .env.remote 中填写 CLOUDFLARE_TUNNEL_TOKEN}"
+    command: ["tunnel", "--no-autoupdate", "run"]

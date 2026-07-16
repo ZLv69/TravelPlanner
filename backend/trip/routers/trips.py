@@ -51,6 +51,7 @@ def _invite_link_from_token_or_404(session, token: str) -> TripInviteLink:
 
 
 def _serialize_invite_link(link: TripInviteLink, trip: Trip) -> TripInviteLinkRead:
+    public_url = get_settings().PUBLIC_URL
     return TripInviteLinkRead(
         token=link.token,
         trip_id=link.trip_id,
@@ -58,6 +59,7 @@ def _serialize_invite_link(link: TripInviteLink, trip: Trip) -> TripInviteLinkRe
         created_by=link.created_by,
         created_at=link.created_at,
         expires_at=link.expires_at,
+        url=f"{public_url}/join/{link.token}" if public_url else None,
     )
 
 

@@ -284,13 +284,13 @@ export class ApiService {
       .get<TripInviteLink>(`${this.apiBaseUrl}/trips/${tripId}/invite-link`, {
         headers: { ignore_not_found: 'true' },
       })
-        .pipe(map((link) => ({ ...link, url: `${window.location.origin}/join/${link.token}` })));
+        .pipe(map((link) => ({ ...link, url: link.url || `${window.location.origin}/join/${link.token}` })));
   }
 
   createTripInviteLink(tripId: number): Observable<TripInviteLink> {
     return this.httpClient
       .post<TripInviteLink>(`${this.apiBaseUrl}/trips/${tripId}/invite-link`, {})
-        .pipe(map((link) => ({ ...link, url: `${window.location.origin}/join/${link.token}` })));
+        .pipe(map((link) => ({ ...link, url: link.url || `${window.location.origin}/join/${link.token}` })));
   }
 
   deleteTripInviteLink(tripId: number): Observable<null> {
