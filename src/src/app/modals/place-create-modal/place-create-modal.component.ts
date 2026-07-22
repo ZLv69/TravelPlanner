@@ -97,7 +97,7 @@ export class PlaceCreateModalComponent {
           ],
         },
       ],
-      category: [null, Validators.required],
+      category: [null, [Validators.required, Validators.pattern(/^\d+$/)]],
       description: null,
       duration: [null, Validators.pattern('\\d+')],
       price: null,
@@ -148,7 +148,12 @@ export class PlaceCreateModalComponent {
   closeDialog() {
     if (!this.placeForm.valid) return;
     let ret = this.placeForm.value;
-    ret['category_id'] = ret['category'];
+    const categoryId = Number(ret['category']);
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+      this.utilsService.toast('warn', '请选择分类', '请选择一个有效的中文地点分类后再创建。');
+      return;
+    }
+    ret['category_id'] = categoryId;
     delete ret['category'];
     if (ret['image_id']) {
       delete ret['image'];
@@ -271,13 +276,20 @@ export class PlaceCreateModalComponent {
   }
 
   providerToForm(r: ProviderPlaceResult) {
-    this.placeForm.patchValue({ ...r, lat: formatLatLng(r.lat), lng: formatLatLng(r.lng), place: r.name || '' });
+    const { category: providerCategory, ...placeData } = r;
+    this.placeForm.patchValue({
+      ...placeData,
+      lat: formatLatLng(r.lat),
+      lng: formatLatLng(r.lng),
+      place: r.name || '',
+      category: null,
+    });
     this.placeForm.get('category')?.markAsDirty();
     this.utilsService.setLoading('');
-    if (r.category) {
+    if (providerCategory) {
       this.categories$?.pipe(take(1)).subscribe({
         next: (categories) => {
-          const category: Category | undefined = categories.find((c) => c.name == r.category);
+          const category: Category | undefined = categories.find((c) => c.name === providerCategory);
           if (!category) return;
           this.placeForm.get('category')?.setValue(category.id);
         },

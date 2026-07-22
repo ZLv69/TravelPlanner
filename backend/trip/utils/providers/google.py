@@ -10,13 +10,13 @@ from .base import BaseMapProvider
 
 class GoogleMapsProvider(BaseMapProvider):
     TYPES_MAPPER: dict[str, list[str]] = {
-        "Entertainment & Leisure": ["amusement", "aquarium", "cinema", "theatre"],
-        "Culture": ["monument", "historical_place", "museum", "historical", "art_", "church", "cathedral"],
-        "Food & Drink": ["food", "bar", "bakery", "coffee_shop", "restaurant", "cafe", "fast_food", "pub"],
-        "Adventure & Sports": ["adventure_sports_center", "sports_centre", "climbing", "swimming"],
-        "Wellness": ["wellness", "spa", "sauna", "massage"],
-        "Accommodation": ["hotel", "camping", "hostel", "camp_site", "guest_house"],
-        "Nature & Outdoor": ["natural_feature", "landmark", "park", "viewpoint", "beach", "nature_reserve"],
+        "休闲娱乐": ["amusement", "aquarium", "cinema", "theatre", "wellness", "spa", "sauna", "massage"],
+        "历史文化": ["monument", "historical_place", "museum", "historical", "art_", "church", "cathedral"],
+        "美食与饮品": ["food", "bar", "bakery", "coffee_shop", "restaurant", "cafe", "fast_food", "pub"],
+        "运动体验": ["adventure_sports_center", "sports_centre", "climbing", "swimming"],
+        "住宿": ["hotel", "camping", "hostel", "camp_site", "guest_house"],
+        "购物": ["shopping_mall", "department_store", "supermarket", "market", "store"],
+        "景点与户外": ["natural_feature", "landmark", "park", "viewpoint", "beach", "nature_reserve"],
     }
     CID_PATTERN: re.Pattern[str] = re.compile(r"(0x[0-9a-fA-F]+):(0x[0-9a-fA-F]+)")
     SHORTLINK_PATTERN: re.Pattern[str] = re.compile(r"maps\.app\.goo\.gl/([a-zA-Z0-9]+)")

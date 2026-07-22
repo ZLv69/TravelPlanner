@@ -9,7 +9,7 @@ from .base import BaseMapProvider
 
 class OpenStreetMapProvider(BaseMapProvider):
     TYPES_MAPPER: dict[str, list[str]] = {
-        "Entertainment & Leisure": [
+        "休闲娱乐": [
             "amusement_arcade",
             "theme_park",
             "zoo",
@@ -21,8 +21,13 @@ class OpenStreetMapProvider(BaseMapProvider):
             "escape_game",
             "bowling_alley",
             "miniature_golf",
+            "spa",
+            "sauna",
+            "massage",
+            "physiotherapist",
+            "doctors",
         ],
-        "Culture": [
+        "历史文化": [
             "monument",
             "memorial",
             "archaeological_site",
@@ -36,7 +41,7 @@ class OpenStreetMapProvider(BaseMapProvider):
             "church",
             "cathedral",
         ],
-        "Food & Drink": [
+        "美食与饮品": [
             "restaurant",
             "cafe",
             "fast_food",
@@ -50,7 +55,7 @@ class OpenStreetMapProvider(BaseMapProvider):
             "chocolate",
             "convenience",
         ],
-        "Adventure & Sports": [
+        "运动体验": [
             "sports_centre",
             "fitness_centre",
             "stadium",
@@ -63,14 +68,7 @@ class OpenStreetMapProvider(BaseMapProvider):
             "football",
             "surfing",
         ],
-        "Wellness": [
-            "spa",
-            "sauna",
-            "massage",
-            "physiotherapist",
-            "doctors",
-        ],
-        "Accommodation": [
+        "住宿": [
             "hotel",
             "hostel",
             "guest_house",
@@ -81,7 +79,17 @@ class OpenStreetMapProvider(BaseMapProvider):
             "caravan_site",
             "resort",
         ],
-        "Nature & Outdoor": [
+        "购物": [
+            "mall",
+            "department_store",
+            "supermarket",
+            "clothes",
+            "gift",
+            "jewelry",
+            "books",
+            "marketplace",
+        ],
+        "景点与户外": [
             "park",
             "national_park",
             "viewpoint",

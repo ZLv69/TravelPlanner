@@ -6,22 +6,44 @@ import { UtilsService } from './utils.service';
 
 const ERROR_CONFIG: Record<number, { title: string; detail: string }> = {
   400: {
-    title: 'Bad Request',
-    detail: 'Unknown error, check console for details',
+    title: '请求有误',
+    detail: '请求内容有误，请检查后重试',
   },
-  403: { title: 'Forbidden', detail: 'You are not allowed to do this' },
-  409: { title: 'Conflict', detail: 'Conflict on resource' },
-  413: { title: 'Request Entity Too Large', detail: 'The resource is too big' },
+  403: { title: '无权操作', detail: '你没有执行此操作的权限' },
+  409: { title: '内容冲突', detail: '当前内容与已有数据冲突' },
+  413: { title: '内容过大', detail: '上传的内容超过大小限制' },
   422: {
-    title: 'Unprocessable Entity',
-    detail: 'The resource you sent was unprocessable',
+    title: '提交内容有误',
+    detail: '部分内容格式不正确，请检查后重试',
   },
   502: {
-    title: 'Bad Gateway',
-    detail: 'Check your connectivity and ensure the server is up',
+    title: '服务连接失败',
+    detail: '请检查网络连接，并确认服务正在运行',
   },
-  503: { title: 'Service Unavailable', detail: 'Resource not available' },
+  503: { title: '服务暂不可用', detail: '服务暂时无法访问，请稍后重试' },
 };
+
+const VALIDATION_FIELD_NAMES: Record<string, string> = {
+  category_id: '地点分类',
+  name: '名称',
+  place: '地点',
+  lat: '纬度',
+  lng: '经度',
+  price: '价格',
+  duration: '停留时长',
+};
+
+function formatValidationErrors(details: unknown[]): string {
+  return details
+    .map((detail: any) => {
+      const field = detail?.loc?.at(-1);
+      const fieldName = VALIDATION_FIELD_NAMES[field] || field || '提交内容';
+      if (detail?.type === 'missing') return `${fieldName}不能为空`;
+      if (field === 'category_id') return '请选择有效的地点分类';
+      return `${fieldName}格式不正确`;
+    })
+    .join('；');
+}
 
 export const Interceptor = (req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
   const authService = inject(AuthService);
@@ -56,7 +78,9 @@ export const Interceptor = (req: HttpRequest<unknown>, next: HttpHandlerFn): Obs
       if (errDetails) {
         console.error(err);
         let msg = err.message || errDetails.detail;
-        if (err.error?.detail && !Array.isArray(err.error.detail)) {
+        if (Array.isArray(err.error?.detail)) {
+          msg = formatValidationErrors(err.error.detail);
+        } else if (err.error?.detail) {
           msg = err.error.detail;
         }
         return showAndThrowError(errDetails.title, msg);
